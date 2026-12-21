@@ -1,2 +1,0 @@
-# VORTEX
-Granular fx pluggin

@@ -1,0 +1,36 @@
+name: Build VORTEX
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVORTEX_BUILD_TESTS=OFF
+
+      - name: Compilar VST3
+        run: cmake --build build --config Release --target VORTEX_VST3 --parallel 4
+
+      - name: Subir VST3 (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VORTEX-VST3-Windows
+          path: build/VORTEX_artefacts/Release/VST3/VORTEX.vst3
+
+      - name: Subir VST3 (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VORTEX-VST3-macOS
+          path: build/VORTEX_artefacts/Release/VST3/VORTEX.vst3
